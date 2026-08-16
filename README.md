@@ -33,6 +33,24 @@ measuring the distance, casting for line of sight, sending the RPCs — that all
 names your types and your scene, so it stays yours. Resolve those inputs, then
 funnel every interaction path through `Evaluate` so the *rules* live in one place.
 
+## Install
+
+The repository is private, so whoever installs it needs access to
+`repo.billbert.co`.
+
+As a submodule, if you want `git pull` to bring updates:
+
+```bash
+git submodule add git@repo.billbert.co:yalt/InteractKit.git addons/InteractKit
+```
+
+Or copy the folder into `res://addons/InteractKit/`. There is no build step and no
+dependencies, so a plain copy works exactly as well and is easier to edit in
+place — which the porting caveats below assume you may want to.
+
+If you already committed the folder inline, `git rm -r --cached addons/InteractKit`
+first; `git submodule add` refuses a path that is already in the index.
+
 ## API
 
 ```csharp
