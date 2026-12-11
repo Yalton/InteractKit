@@ -14,7 +14,11 @@ public sealed class InteractionGate
     /// <summary>Maximum interactor-to-target distance, in world units.</summary>
     public float Reach { get; }
 
-    public InteractionGate(float reach = 4.5f) => Reach = reach;
+    public InteractionGate(float reach = 4.5f)
+    {
+        KitLive.Announce();
+        Reach = reach;
+    }
 
     /// <summary>
     /// Evaluates one request. Returns <see cref="InteractionRejection.Accepted"/> or the first

@@ -14,7 +14,7 @@ Dependency-free, and Godot-free in fact — nothing here has `using Godot`.
 | `InteractionGate.cs` | `InteractionGate` — the host's accept/refuse decision, and host-self id coercion. |
 | `InteractionHold.cs` | `InteractionHold` (hold-to-interact progress) and `PromptFormatter`. |
 
-No `Log.cs`: nothing here logs. Rejections are returned, not printed — see below.
+No `Log.cs`: the only output is the one-time liveness marker. Rejections are returned, not printed — see below.
 
 ## The flow this supports
 
@@ -35,21 +35,43 @@ funnel every interaction path through `Evaluate` so the *rules* live in one plac
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/InteractKit.git addons/InteractKit
+git submodule add git@repo.billbert.co:artifactory/InteractKit.git addons/InteractKit
 ```
 
-Or copy the folder into `res://addons/InteractKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/InteractKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/InteractKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+No autoload and no setup step. Keep one `InteractionGate` on the host and run
+every interaction request through it before acting:
+
+```csharp
+using Godot;
+using InteractKit;
+
+public partial class InteractionHost : Node
+{
+    private readonly InteractionGate _gate = new(reach: 4.5f);   // prints "[InteractKit] live" once
+
+    public bool TryInteract(long senderId, Node3D? body, Node3D target)
+    {
+        var verdict = _gate.Evaluate(new InteractionRequest(
+            SenderId: senderId,
+            ClaimedPeerId: senderId,
+            DistanceToTarget: body is null ? float.MaxValue : body.GlobalPosition.DistanceTo(target.GlobalPosition)));
+        GD.Print($"interaction {verdict}");
+        return verdict == InteractionRejection.Accepted;
+    }
+}
+```
+
+Running the game prints `[InteractKit] live` once, when the first kit object is
+created or `PromptFormatter` is first used. The kit has no Godot dependency, so
+it writes the marker with `System.Console.WriteLine`, which lands on the same
+stdout as `GD.Print`.
 
 ## API
 
@@ -136,6 +158,7 @@ This unifies **three separate implementations** you had written:
 | `TerryLingers/scripts/managers/InteractionManager.cs` + `scripts/interaction/` | The request → validate → broadcast round trip, the `Interactable` contract, host-self id coercion, fail-closed reach. |
 | `BrutalArena/Scripts/Interaction/` (identical in `3DMultiplayerTemplate`) | Rate limiting, line-of-sight, session-state gating. |
 | `Astracide/Scripts/Environment/Interactions/BaseInteractable.cs` | Hold duration, cooldown, the hold/tap prompt split. |
+| `KitLive.cs` | Prints the `[InteractKit] live` marker once per process. |
 
 - **Every manager was left behind.** All three are `Node` autoloads whose bodies
   are RPC plumbing and scene lookups — `NetworkedManagerBase`, `FirstPersonController`,

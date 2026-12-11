@@ -15,6 +15,9 @@ namespace InteractKit;
 /// </remarks>
 public sealed class InteractionHold
 {
+    /// <summary>Creates one. The first kit object in a process prints the liveness marker.</summary>
+    public InteractionHold() => KitLive.Announce();
+
     private object? _target;
     private float _elapsed;
     private bool _fired;
@@ -87,6 +90,9 @@ public sealed class InteractionHold
 /// <summary>Prompt text selection.</summary>
 public static class PromptFormatter
 {
+    // The first use of any kit type prints the liveness marker.
+    static PromptFormatter() => KitLive.Announce();
+
     /// <summary>
     /// The prompt to show for a target, or null when there is nothing to show — no target, or
     /// a disabled one. A disabled interactable shows no prompt at all rather than a greyed
