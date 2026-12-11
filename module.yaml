@@ -1,6 +1,6 @@
 name: InteractKit
 ecosystem: godot-csharp
-version: 0.1.0
+version: 0.1.1
 summary: "Server-side interaction validation, hold-to-interact timing and prompt text."
 replaces:
   - "validating player interactions on the server (reach, line of sight, cooldown)"
@@ -10,7 +10,9 @@ replaces:
 install: "git submodule add git@repo.billbert.co:artifactory/InteractKit.git addons/InteractKit"
 setup: []
 entry:
-  - "InteractionGate.Evaluate InteractionHold PromptFormatter.For"
+  - "InteractionGate.Evaluate"
+  - "InteractionHold"
+  - "PromptFormatter.For"
 liveness: "[InteractKit] live"
 docs: README.md
 example: README.md#wiring
